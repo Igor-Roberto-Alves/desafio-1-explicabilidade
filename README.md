@@ -1,101 +1,158 @@
 # Desafio 1 · Explicabilidade de risco de crédito
 
 > CloudWalk × IMPA Tech: estágio em HPC, MLOps e AI Research.
-> Relatório de 2 páginas: [`REPORT.md`](REPORT.md) ([PDF](REPORT.pdf)).
-> Documentação completa, com o raciocínio de cada etapa: [`DOCUMENTACAO.pdf`](DOCUMENTACAO.pdf).
 
-## Overview
-**Pergunta:** uma explicação local representa bem o classificador CatBoost de risco de crédito entregue, permanece
-estável e custa pouco? O modelo é usado como veio; nada é retreinado.
+Um modelo já treinado olha os dados de um pequeno negócio e estima a chance de ele atrasar um crédito. Este projeto
+responde **por que o modelo deu aquela nota** e testa se essa resposta merece confiança.
 
-**Método:** TreeSHAP path-dependent nativo do CatBoost, em log-odds, avaliado por fidelidade (deleção e
-infidelidade), estabilidade (perturbação plausível) e tempo. Os textos para leigos usam **grupos de features**,
-porque as features em reais são definidas em relação à receita e, separadas, recebem sinais enganosos.
-
-**Resultados em três linhas:** a explicação reproduz o modelo exatamente (erro 6·10⁻¹⁵) e ordena bem o que importa
-(AOPC 1,11 contra 0,13 ao acaso); é estável a ruído plausível de 5% (top-5 com Jaccard 0,93) e custa ~7 ms por caso.
-O TreeSHAP intervencional tem a mesma fidelidade, mas muda a feature principal em 18% dos casos; por grupo, os dois
-concordam em 90%.
-
-## Architecture
-```
-data/raw ──► data.py ──► explain.py ──┬─► cases.py      3 casos, waterfalls, texto para leigos por grupos
- modelo e    carga,      path-dep. e   ├─► fidelity.py   deleção/AOPC, infidelidade
- CSVs        domínios    intervenc.    ├─► stability.py  repetição, perturbação plausível
-                           │           ├─► timing.py     preparação × explicação
-                       groups.py ──────┴─► compare.py    intervencional × path-dependent, Shapley por grupos
-         run_all.py orquestra as etapas 0 a 8 ──► outputs/{figures,tables,logs} ──► REPORT.md
-         explicar.py explica qualquer solicitação pelo ID
-```
-| Módulo | Responsabilidade |
+| Quero... | Vá para |
 |---|---|
-| `config.py` | lê `configs/*.yaml` (com `extends:`) e aplica o modo `--quick` |
-| `logging_utils.py` | log JSON Lines por etapa e manifesto do ambiente |
-| `data.py` | modelo, dados, SHA-256, contrato do `predizer.py`, limites do dicionário |
-| `explain.py` | `TreeShapCatBoost` e `TreeShapInterventional`, ambos `explain(X) -> (phi, phi0)` em log-odds |
-| `groups.py` | 8 grupos de features, soma por grupo, cancelamento, Shapley exato com grupo como jogador |
-| `cases.py` | seleção dos 3 casos por quantil, waterfall, texto para leigos |
-| `fidelity.py` | curvas de deleção, AOPC, infidelidade |
-| `stability.py` | vizinhos plausíveis, Spearman, Jaccard top-k (features e grupos), classificação das mudanças |
-| `timing.py` | benchmark com aquecimento, mediana e IQR |
-| `compare.py` | etapas 7 e 8: tamanhos de fundo, concordância, fidelidade nos mesmos subconjuntos |
-| `explicar.py` | linha de comando por ID |
-| `run_all.py` | orquestrador |
+| a resposta curta ao enunciado (2 páginas) | [`REPORT.md`](REPORT.md) · [PDF](REPORT.pdf) |
+| entender tudo, do zero (11 páginas) | [`DOCUMENTACAO.pdf`](DOCUMENTACAO.pdf) |
+| rodar | [Como rodar](#como-rodar) |
+| ver um cliente explicado | [Um exemplo](#um-exemplo) |
 
-## How to Run
-Pré-requisito: [uv](https://docs.astral.sh/uv/). Python 3.12 e versões fixadas iguais às do pacote oficial
-(`pyproject.toml` + `uv.lock`); nenhuma dependência nova. Dados e modelo do pacote ficam em `data/raw/`, com o SHA-256
-conferido a cada execução.
+## O problema em um minuto
+- **Dados:** 18.000 solicitações de crédito sintéticas (12.600 treino, 2.700 validação, 2.700 teste), com 19 features
+  cada, como receita, dívida, atrasos e setor.
+- **Alvo:** atraso acima de 30 dias nos 90 dias seguintes (cerca de 24% dos casos).
+- **Modelo:** CatBoost com 189 árvores, entregue pronto. **Nada é retreinado.**
+- **Pergunta:** uma explicação local representa bem o modelo, permanece estável e custa pouco?
+
+## Um exemplo
+```bash
+make explain ID=S0006518
+```
+```
+Solicitação S0006518 (teste) · risco previsto 65,7% (log-odds +0,65)
+Referência φ₀ = −1,37 log-odds (20,3%).
+
+Por grupo (soma dos φ das features do grupo):
+   +0,90  parte da receita já comprometida com dívidas: 24,8%
+   +0,60  valores do negócio em reais, vistos em conjunto
+   +0,38  histórico de crédito: 1 atraso em 12 meses e 5 consultas em 6 meses
+   +0,31  tendência da receita: queda de 12% em 3 meses
+   −0,12  margem de lucro: 23,1%
+   ...
+```
+(Saída resumida. O comando também mostra as contribuições por feature e um texto para quem não conhece o método.)
+
+**Como ler:** parte-se de φ₀, o ponto de partida do modelo (20,3% de risco). Cada linha é um empurrão: positivo
+aumenta o risco, negativo diminui. Somando φ₀ e **todos** os empurrões, chega-se exatamente à nota do modelo.
+Os empurrões estão em **log-odds**, a escala interna do modelo, e não em pontos percentuais.
+
+![Explicação por grupos do caso de risco alto](outputs/figures/waterfall_grupos_alto.png)
+
+## O método, sem jargão
+- **SHAP (valores de Shapley):** divide a diferença entre a nota do cliente e o ponto de partida entre as features,
+  medindo quanto cada uma muda a nota quando é revelada, na média sobre as ordens possíveis de revelação.
+- **TreeSHAP path-dependent:** o cálculo rápido e exato disso para árvores, nativo do CatBoost. É o método principal.
+- **TreeSHAP intervencional:** outra forma de definir "feature não revelada" (usa clientes reais do treino como
+  fundo). Serve de comparação.
+- **Grupos de features:** receita, saldo, despesas, dívida e valor pedido são lidos pelo modelo em proporção uns aos
+  outros. Separados, o crédito se divide entre eles de forma instável (o valor pedido acima aparece *reduzindo* o
+  risco quando visto sozinho). Somados, a leitura fica coerente.
+
+## Resultados
+| Pergunta | Como foi testada | Resultado |
+|---|---|---|
+| A conta fecha? | aditividade: φ₀ + Σφ = nota do modelo | erro máximo 6·10⁻¹⁵ |
+| A **ordem** de importância está certa? | deleção: apagar features da mais à menos importante e ver a nota cair (AOPC, k = 0..10) | 1,11, contra 0,13 em ordem aleatória e −0,68 na ordem inversa |
+| O **tamanho** dos φ está certo? | infidelidade: o efeito previsto por φ bate com o efeito real de trocar features? | R² 0,82 (troca pela mediana do treino) e 0,51 (por uma linha do treino) |
+| É estável? | 30 vizinhos plausíveis com ruído de 5% | top-5 quase igual (Jaccard 0,93); 0,2% de mudanças problemáticas |
+| Quanto custa? | preparar a entrada + SHAP de 1 cliente | 6,7 ms (só prever: 0,11 ms) |
+| O método importa? | path-dependent × intervencional | mesma fidelidade; a feature principal muda em 18% dos casos, o grupo principal em 10% |
+
+**Conclusão:** a explicação é fiel, estável e barata. A leitura **por grupo** é a mais confiável para comunicar.
+
+### Limitações
+- Os dados são sintéticos.
+- Com features correlacionadas, a divisão do crédito entre elas é arbitrária (daí os grupos).
+- A explicação depende da referência escolhida; o R² cai bastante quando ela muda.
+- Descreve **o modelo**, não a realidade: não é causal nem diz o que o cliente deve mudar.
+- Mudanças discretas (um atraso a mais, outro setor) não entraram no teste de estabilidade.
+
+## Como rodar
+Pré-requisito: [uv](https://docs.astral.sh/uv/). Ele instala o Python 3.12 e as versões fixadas em `uv.lock`, iguais
+às do pacote oficial. Modelo e dados já estão em `data/raw/`.
 
 ```bash
-uv sync             # ou make setup
-make all            # pipeline completo, ~1,5 min numa máquina de 8 núcleos -> outputs/
-make test           # 15 testes
+uv sync        # instala o ambiente (ou: make setup)
+make all       # pipeline completo -> outputs/   (~1,5 min em 8 núcleos)
+make test      # 15 testes
 ```
 
-| Saída | Conteúdo |
+| Comando | O que faz |
 |---|---|
-| `outputs/figures/` | waterfalls dos 3 casos (por feature e por grupo), curva de deleção, estabilidade |
-| `outputs/tables/` | `resumo.json` com todos os números do relatório, e um CSV por análise |
-| `outputs/logs/` | `run_<data>.jsonl` (um evento por linha, com número da etapa, parâmetros, duração e métricas; JSON estrito) e `run_manifest.json` (configuração, CPU, carga, versões) |
+| `make quick` | versão reduzida para demonstração (~40 s) -> `outputs/quick/` |
+| `make explain ID=S0006518` | explica um cliente (procura em treino, validação e teste) |
+| `make docs` | recompila os dois PDFs a partir de `outputs/` (requer [Typst](https://typst.app); os PDFs já vêm prontos) |
+| `make clean` | apaga figuras, tabelas e logs de `outputs/` |
 
-No terminal, o mesmo log aparece agrupado por etapa (0 a 8), com o tempo decorrido e os números abreviados; o
-`.jsonl` guarda os valores completos.
-
-As saídas incluídas são as da execução final usada no relatório. Fora os tempos, uma nova execução reproduz todos os
-números (testado em pasta limpa).
-
-## Demo Guide
+Vários clientes de uma vez, com gráficos:
 ```bash
-make quick                                  # pipeline reduzido (~30 s) -> outputs/quick/
-make explain ID=S0006518                    # explica uma solicitação (procura em treino, validação e teste)
-uv run python -m xai.explicar --id S0006518 S0017059 --top 8 --figuras outputs/demo   # vários IDs + figuras
+uv run python -m xai.explicar --id S0006518 S0017059 --top 8 --figuras outputs/demo
 ```
-`make explain` mostra a previsão, a referência, as contribuições por grupo e por feature e o texto para leigos, e avisa
-quando o ID não é do teste.
 
-**Trocar o explicador pela configuração:** `configs/intervencional.yaml` tem 4 chaves; herda tudo de
-`configs/default.yaml` e troca `explainers.main` para o TreeSHAP intervencional.
+### Trocar o explicador
+`configs/intervencional.yaml` herda tudo de `configs/default.yaml` e muda só o método principal:
 ```bash
-uv run python -m xai.run_all --config configs/intervencional.yaml --quick    # -> outputs/intervencional/quick/
+uv run python -m xai.run_all --config configs/intervencional.yaml --quick   # -> outputs/intervencional/quick/
 uv run python -m xai.explicar --id S0006518 --config configs/intervencional.yaml
 ```
-Um explicador novo só precisa de `fit(X_fundo)` e `explain(X) -> (phi, phi0)` em log-odds e de uma linha em
-`build_explainer`. Quantis dos casos, parâmetros de fidelidade e estabilidade e tamanhos de fundo também ficam no YAML.
+Um explicador novo precisa de `fit(X_fundo)`, `explain(X) -> (phi, phi0)` em log-odds e uma linha em `build_explainer`.
 
-## Resultados e limitações
-| Pergunta | Medida | Resultado |
-|---|---|---|
-| A conta fecha? | aditividade φ₀ + Σφ = f(x) | erro máximo 6·10⁻¹⁵ |
-| A ordem de importância está certa? | AOPC da deleção (k = 0..10) | 1,11; aleatória 0,13; inversa −0,68 |
-| O tamanho dos φ está certo? | R² da infidelidade | 0,82 (mediana do treino); 0,51 (linha do treino) |
-| É estável? | ruído plausível de 5%, 30 vizinhos | Jaccard top-5 0,93; 0,2% de mudanças problemáticas |
-| Quanto custa? | Pool + SHAP, 1 caso | 6,7 ms (prever: 0,11 ms) |
-| O método importa? | intervencional, fundo de 200 | mesma fidelidade; feature principal diferente em 18%, grupo em 10% |
+## O que o pipeline faz
+| Etapa | O que acontece |
+|---|---|
+| 0 | confere o SHA-256 do modelo e dos CSVs e carrega os dados |
+| 1 | checa a plausibilidade dos dados e as correlações |
+| 2 | explica as 2.700 linhas do teste e verifica a aditividade |
+| 3 | escolhe 3 casos (quantis 5%, 50% e 95% do risco) e gera gráficos e textos |
+| 4 | fidelidade: deleção e infidelidade |
+| 5 | estabilidade (o nível de ruído é escolhido na validação, não no teste) |
+| 6 | tempo |
+| 7 | comparação com o TreeSHAP intervencional |
+| 8 | SHAP por grupos |
 
-**Limitações:** dados sintéticos; features correlacionadas fazem o SHAP repartir razões entre numerador e
-denominador (por isso os grupos); a explicação depende da referência; não há interpretação causal; mudanças discretas
-(+1 atraso, outro setor) não foram testadas. Detalhes e crítica no [`REPORT.md`](REPORT.md).
+## Saídas
+| Pasta | Conteúdo |
+|---|---|
+| `outputs/figures/` | gráficos dos 3 casos (por feature e por grupo), curva de deleção, estabilidade |
+| `outputs/tables/` | `resumo.json` com os números do relatório e um CSV por análise |
+| `outputs/logs/` | `run_<data>.jsonl` (um evento JSON por linha, com a etapa) e `run_manifest.json` (configuração, CPU, carga, versões) |
 
-**Documentos:** `make docs` recompila `REPORT.pdf` e `DOCUMENTACAO.pdf` (requer [Typst](https://typst.app)); os PDFs já
-vêm prontos. O enunciado, o dicionário de dados e o model card oficiais estão em `docs/`.
+As saídas versionadas são as da execução usada no relatório. Uma nova execução reproduz os mesmos números (testado em
+pasta limpa); só os tempos variam com a máquina e a carga.
+
+## Estrutura do código
+```
+configs/    parâmetros (semente, amostras, ruído, método)
+data/raw/   modelo e dados oficiais
+src/xai/    código
+tests/      15 testes
+docs/       enunciado, dicionário de dados, model card e fontes dos PDFs
+outputs/    resultados
+```
+| Módulo em `src/xai/` | Responsabilidade |
+|---|---|
+| `run_all.py` | orquestra as etapas 0 a 8 |
+| `explicar.py` | linha de comando por ID |
+| `data.py` | carga, SHA-256, contrato do `predizer.py`, limites do dicionário |
+| `explain.py` | os dois explicadores, com a mesma interface |
+| `groups.py` | os 8 grupos e o Shapley exato por grupo |
+| `cases.py` | seleção dos casos, gráficos e texto para leigos |
+| `fidelity.py` | deleção, AOPC, infidelidade |
+| `stability.py` | repetição e perturbação plausível |
+| `timing.py` | benchmark com aquecimento, mediana e IQR |
+| `compare.py` | comparação com o intervencional e grupos |
+| `config.py`, `logging_utils.py` | configuração YAML e log |
+
+## Glossário
+| Termo | Significado |
+|---|---|
+| log-odds | `ln(p / (1 − p))`; escala em que as árvores somam |
+| φ (phi) | contribuição de uma feature para a nota daquele cliente |
+| φ₀ | ponto de partida, a nota sem nenhuma feature revelada |
+| AOPC | queda média da nota ao apagar features em ordem; maior é melhor |
+| Jaccard top-5 | sobreposição entre as 5 features principais de duas explicações (1 = iguais) |
