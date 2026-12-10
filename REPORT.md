@@ -34,15 +34,15 @@ Todos terminam com: "Os valores em reais entram juntos porque o modelo os lê em
 - **Teste** (150 + 3 casos, 30 vizinhos): Spearman de |φ| mediano **0,975**; Jaccard top-5 **0,93**; feature principal mantida em **93%**, grupo principal em **95%**. Uma mudança (Jaccard < 0,6) é **esperada** se |Δf| ≥ 0,10 e **problemática** caso contrário: 99,2% estáveis, 0,5% esperadas, **0,2% problemáticas**. Mudanças discretas (+1 atraso, outro setor) não foram testadas.
 
 ## 5. Tempo
-Mediana de 5 repetições após 1 aquecimento; i7-1165G7, Python 3.12.3, CatBoost 1.2.8, `thread_count=2`, carga média 1,7 (`run_manifest.json`). O path-dependent não tem amostra de referência explícita.
+Mediana de 5 repetições após 1 aquecimento; i7-1165G7, Python 3.12.3, CatBoost 1.2.8, `thread_count=2`, carga média 3,5, com outro processo ativo (`run_manifest.json`). O path-dependent não tem amostra de referência explícita.
 
 | Etapa | Mediana |
 |---|---|
-| Preparação: carregar o modelo / montar o Pool de 1 linha | 0,6 ms / 0,2 ms |
-| Explicação por caso (Pool + TreeSHAP), comparada a prever | **5,6 ms** contra 0,07 ms |
-| Lote de 2.700: `Auto` / `NoPreCalc` | 0,21 s / 5,8 s (custo fixo de pré-cálculo ~0,11 s) |
-| Intervencional por caso, fundo de 50 / 200 / 1.000 | 8,5 / 17 / 21 ms |
-| Shapley por grupos (256 coalizões × fundo 200) | 35 ms |
+| Preparação: carregar o modelo / montar o Pool de 1 linha | 0,6 ms / 0,3 ms |
+| Explicação por caso (Pool + TreeSHAP), comparada a prever | **6,7 ms** contra 0,11 ms |
+| Lote de 2.700: `Auto` / `NoPreCalc` | 0,19 s / 5,8 s (custo fixo de pré-cálculo ~0,12 s) |
+| Intervencional por caso, fundo de 50 / 200 / 1.000 | 11 / 22 / 26 ms |
+| Shapley por grupos (256 coalizões × fundo 200) | 46 ms |
 
 **Custo × qualidade:** os modos do TreeSHAP dão φ idênticos (testado); no intervencional, fundo maior custa mais e erra menos (seção 6). **Limitação:** os absolutos variam 30–40% entre execuções; as proporções se mantêm.
 

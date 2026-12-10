@@ -13,7 +13,7 @@ infidelidade), estabilidade (perturbação plausível) e tempo. Os textos para l
 porque as features em reais são definidas em relação à receita e, separadas, recebem sinais enganosos.
 
 **Resultados em três linhas:** a explicação reproduz o modelo exatamente (erro 6·10⁻¹⁵) e ordena bem o que importa
-(AOPC 1,11 contra 0,13 ao acaso); é estável a ruído plausível de 5% (top-5 com Jaccard 0,93) e custa ~6 ms por caso.
+(AOPC 1,11 contra 0,13 ao acaso); é estável a ruído plausível de 5% (top-5 com Jaccard 0,93) e custa ~7 ms por caso.
 O TreeSHAP intervencional tem a mesma fidelidade, mas muda a feature principal em 18% dos casos; por grupo, os dois
 concordam em 90%.
 
@@ -90,7 +90,7 @@ Um explicador novo só precisa de `fit(X_fundo)` e `explain(X) -> (phi, phi0)` e
 | A ordem de importância está certa? | AOPC da deleção (k = 0..10) | 1,11; aleatória 0,13; inversa −0,68 |
 | O tamanho dos φ está certo? | R² da infidelidade | 0,82 (mediana do treino); 0,51 (linha do treino) |
 | É estável? | ruído plausível de 5%, 30 vizinhos | Jaccard top-5 0,93; 0,2% de mudanças problemáticas |
-| Quanto custa? | Pool + SHAP, 1 caso | 5,6 ms (prever: 0,07 ms) |
+| Quanto custa? | Pool + SHAP, 1 caso | 6,7 ms (prever: 0,11 ms) |
 | O método importa? | intervencional, fundo de 200 | mesma fidelidade; feature principal diferente em 18%, grupo em 10% |
 
 **Limitações:** dados sintéticos; features correlacionadas fazem o SHAP repartir razões entre numerador e
