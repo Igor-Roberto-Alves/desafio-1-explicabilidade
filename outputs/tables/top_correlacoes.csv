@@ -1,0 +1,11 @@
+level_0,level_1,rho,abs
+receita_mensal,despesas_fixas_mensais,0.9115519688280279,0.9115519688280279
+receita_mensal,valor_solicitado,0.8293133858654886,0.8293133858654886
+receita_mensal,saldo_medio,0.7643674419270065,0.7643674419270065
+despesas_fixas_mensais,valor_solicitado,0.7594097619045981,0.7594097619045981
+receita_mensal,divida_atual,0.6747599053401152,0.6747599053401152
+tempo_atividade_meses,relacionamento_meses,0.633374543152194,0.633374543152194
+saldo_medio,valor_solicitado,0.6311636257829558,0.6311636257829558
+divida_atual,comprometimento_receita,0.630434371064603,0.630434371064603
+saldo_medio,despesas_fixas_mensais,0.6255140517201694,0.6255140517201694
+despesas_fixas_mensais,divida_atual,0.61468915525048,0.61468915525048

@@ -1,0 +1,617 @@
+{
+  "phi0_logodds": -1.369575868675985,
+  "p_ref": 0.20268837987024302,
+  "prevalencia_teste": 0.24481481481481482,
+  "p_media_treino": 0.24503809335775042,
+  "additivity_max_err": 6.217248937900877e-15,
+  "casos": [
+    {
+      "caso": "baixo",
+      "quantil": 0.05,
+      "alvo_quantil": 0.05267543500953399,
+      "pos": 2579,
+      "solicitacao_id": "S0017059",
+      "proba": 0.05267706371388218
+    },
+    {
+      "caso": "intermediario",
+      "quantil": 0.5,
+      "alvo_quantil": 0.1797713988381845,
+      "pos": 2474,
+      "solicitacao_id": "S0016371",
+      "proba": 0.1796965033686403
+    },
+    {
+      "caso": "alto",
+      "quantil": 0.95,
+      "alvo_quantil": 0.6565939455043943,
+      "pos": 958,
+      "solicitacao_id": "S0006518",
+      "proba": 0.6565791715136082
+    }
+  ],
+  "fidelidade": {
+    "aopc": {
+      "aopc_phi_desc": 1.1118612183740482,
+      "aopc_abs_phi_desc": 0.47498344640357487,
+      "aopc_phi_asc_inversa": -0.6839516526752596,
+      "aopc_aleatoria": 0.13225288332342536,
+      "aopc_aleatoria_p95_entre_ordens": 0.15312124621521964,
+      "frac_instancias_phi_desc_maior_que_aleatoria": 1.0
+    },
+    "infidelidade": {
+      "mediana_treino": {
+        "pearson_global": 0.9522328641068726,
+        "pearson_por_instancia_mediana": 0.8897091441017553,
+        "mse": 0.1101307117339123,
+        "mse_linha_base_embaralhada": 1.2076888331954994,
+        "var_real": 0.613537838285186,
+        "r2_vs_identidade": 0.8204989083611807
+      },
+      "linha_sorteada_treino": {
+        "pearson_global": 0.7196515645232602,
+        "pearson_por_instancia_mediana": 0.7303918864739848,
+        "mse": 0.57868384887511,
+        "mse_linha_base_embaralhada": 1.7136731470534927,
+        "var_real": 1.1904734419768706,
+        "r2_vs_identidade": 0.5139044446769329
+      }
+    },
+    "n_instancias": 300
+  },
+  "estabilidade": {
+    "repeticao_max_diff": 0.0,
+    "threads_1_vs_2_max_diff": 0.0,
+    "ruido_validacao": [
+      {
+        "noise_frac": 0.01,
+        "spearman_mediana": 0.9982456140350877,
+        "spearman_p10": 0.9771929824561404,
+        "jaccard_topk_medio": 0.976835978835979,
+        "var_rel_l1_mediana": 0.013693171476023417,
+        "var_rel_l1_p90": 0.04459893817460937,
+        "delta_f_mediana": 0.013593141988696766,
+        "delta_f_p90": 0.0646276309304959,
+        "top1_igual_frac": 0.976
+      },
+      {
+        "noise_frac": 0.02,
+        "spearman_mediana": 0.9929824561403509,
+        "spearman_p10": 0.9596491228070174,
+        "jaccard_topk_medio": 0.9595449735449733,
+        "var_rel_l1_mediana": 0.02954118280600155,
+        "var_rel_l1_p90": 0.07153744097642516,
+        "delta_f_mediana": 0.025442608180285153,
+        "delta_f_p90": 0.09485550303083627,
+        "top1_igual_frac": 0.9631111111111111
+      },
+      {
+        "noise_frac": 0.05,
+        "spearman_mediana": 0.9771929824561404,
+        "spearman_p10": 0.9210526315789472,
+        "jaccard_topk_medio": 0.9183703703703703,
+        "var_rel_l1_mediana": 0.07006551714098233,
+        "var_rel_l1_p90": 0.1387080105586353,
+        "delta_f_mediana": 0.05504721512729516,
+        "delta_f_p90": 0.15759617119707822,
+        "top1_igual_frac": 0.9355555555555556
+      }
+    ],
+    "ruido_selecionado": 0.05,
+    "ruido_congelado": 0.05,
+    "teste_geral": {
+      "jaccard_topk_grupos_medio": 0.9229777777777777,
+      "top1_grupo_igual_frac": 0.952,
+      "spearman_mediana": 0.975438596491228,
+      "spearman_p10": 0.9173684210526316,
+      "jaccard_topk_medio": 0.9263439153439154,
+      "var_rel_l1_mediana": 0.06763178188206173,
+      "var_rel_l1_p90": 0.13320468768285013,
+      "delta_f_mediana": 0.05637018733663618,
+      "delta_f_p90": 0.1701781460827611,
+      "top1_igual_frac": 0.9326666666666666
+    },
+    "teste_mudancas": {
+      "estavel": 0.9924444444444445,
+      "esperada": 0.005333333333333333,
+      "problematica": 0.0022222222222222222
+    },
+    "teste_por_grupo": [
+      {
+        "grupo": "caso alto",
+        "jaccard_topk_grupos_medio": 0.9666666666666667,
+        "top1_grupo_igual_frac": 1.0,
+        "spearman_mediana": 0.9789473684210527,
+        "spearman_p10": 0.9612280701754385,
+        "jaccard_topk_medio": 1.0,
+        "var_rel_l1_mediana": 0.06954643208316882,
+        "var_rel_l1_p90": 0.09331535919016655,
+        "delta_f_mediana": 0.07910080133882491,
+        "delta_f_p90": 0.17411341702812627,
+        "top1_igual_frac": 1.0,
+        "esperada": 0.0,
+        "estavel": 1.0,
+        "problematica": 0.0
+      },
+      {
+        "grupo": "caso baixo",
+        "jaccard_topk_grupos_medio": 1.0,
+        "top1_grupo_igual_frac": 0.9666666666666667,
+        "spearman_mediana": 0.9614035087719298,
+        "spearman_p10": 0.9421052631578948,
+        "jaccard_topk_medio": 0.9222222222222223,
+        "var_rel_l1_mediana": 0.07186545214236072,
+        "var_rel_l1_p90": 0.11423980495730113,
+        "delta_f_mediana": 0.07769262549958156,
+        "delta_f_p90": 0.21547302734207602,
+        "top1_igual_frac": 1.0,
+        "esperada": 0.0,
+        "estavel": 1.0,
+        "problematica": 0.0
+      },
+      {
+        "grupo": "caso intermediario",
+        "jaccard_topk_grupos_medio": 1.0,
+        "top1_grupo_igual_frac": 1.0,
+        "spearman_mediana": 0.9701754385964911,
+        "spearman_p10": 0.9464912280701754,
+        "jaccard_topk_medio": 1.0,
+        "var_rel_l1_mediana": 0.07661602223811272,
+        "var_rel_l1_p90": 0.11143664986687067,
+        "delta_f_mediana": 0.038688793470039395,
+        "delta_f_p90": 0.09492304412504525,
+        "top1_igual_frac": 0.9666666666666667,
+        "esperada": 0.0,
+        "estavel": 1.0,
+        "problematica": 0.0
+      },
+      {
+        "grupo": "risco alto",
+        "jaccard_topk_grupos_medio": 0.9263333333333333,
+        "top1_grupo_igual_frac": 0.9726666666666667,
+        "spearman_mediana": 0.9789473684210527,
+        "spearman_p10": 0.9228070175438597,
+        "jaccard_topk_medio": 0.9359047619047618,
+        "var_rel_l1_mediana": 0.05677623102234163,
+        "var_rel_l1_p90": 0.11740402291347049,
+        "delta_f_mediana": 0.05809659913821391,
+        "delta_f_p90": 0.17574850588699964,
+        "top1_igual_frac": 0.962,
+        "esperada": 0.0006666666666666666,
+        "estavel": 0.9986666666666667,
+        "problematica": 0.0006666666666666666
+      },
+      {
+        "grupo": "risco baixo",
+        "jaccard_topk_grupos_medio": 0.9386178861788618,
+        "top1_grupo_igual_frac": 0.9170731707317074,
+        "spearman_mediana": 0.9736842105263157,
+        "spearman_p10": 0.9052631578947368,
+        "jaccard_topk_medio": 0.9345141308555943,
+        "var_rel_l1_mediana": 0.06857265220536832,
+        "var_rel_l1_p90": 0.13126806861435675,
+        "delta_f_mediana": 0.05435390498751613,
+        "delta_f_p90": 0.16212571952185298,
+        "top1_igual_frac": 0.8902439024390244,
+        "esperada": 0.013008130081300813,
+        "estavel": 0.9845528455284552,
+        "problematica": 0.0024390243902439024
+      },
+      {
+        "grupo": "risco médio",
+        "jaccard_topk_grupos_medio": 0.9092655367231639,
+        "top1_grupo_igual_frac": 0.9587570621468926,
+        "spearman_mediana": 0.975438596491228,
+        "spearman_p10": 0.9192982456140351,
+        "jaccard_topk_medio": 0.912563895614743,
+        "var_rel_l1_mediana": 0.07571848852571376,
+        "var_rel_l1_p90": 0.14475280004666602,
+        "delta_f_mediana": 0.05627954040915284,
+        "delta_f_p90": 0.16967072337353586,
+        "top1_igual_frac": 0.9372881355932203,
+        "esperada": 0.0039548022598870055,
+        "estavel": 0.9926553672316384,
+        "problematica": 0.003389830508474576
+      }
+    ]
+  },
+  "tempos": [
+    {
+      "etapa": "preparacao: carregar modelo",
+      "n_linhas": 0,
+      "threads": 2,
+      "median_s": 0.0006176959977892693,
+      "iqr_s": 1.5803001588210464e-05,
+      "min_s": 0.000600125000346452,
+      "max_s": 0.0006813289983256254,
+      "repeats": 5,
+      "ms_por_linha": null,
+      "shap_mode": null
+    },
+    {
+      "etapa": "explicacao: 1a chamada SHAP apos carregar (fria), 1 linha",
+      "n_linhas": 1,
+      "threads": 2,
+      "median_s": 0.0035767910012509674,
+      "iqr_s": 0.0001414620019204449,
+      "min_s": 0.003447592000156874,
+      "max_s": 0.003779279999434948,
+      "repeats": 5,
+      "ms_por_linha": 3.5767910012509674,
+      "shap_mode": null
+    },
+    {
+      "etapa": "preparacao: montar Pool",
+      "n_linhas": 1,
+      "threads": 2,
+      "median_s": 0.0002299799998581875,
+      "iqr_s": 1.292999877477996e-05,
+      "min_s": 0.00022010799875715747,
+      "max_s": 0.0002471090010658372,
+      "repeats": 5,
+      "ms_por_linha": 0.2299799998581875,
+      "shap_mode": null
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=Auto (Pool pronto)",
+      "n_linhas": 1,
+      "threads": 2,
+      "median_s": 0.004014651000034064,
+      "iqr_s": 0.0002504250005586073,
+      "min_s": 0.00391018599839299,
+      "max_s": 0.00435155499872053,
+      "repeats": 5,
+      "ms_por_linha": 4.014651000034064,
+      "shap_mode": "Auto"
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=UsePreCalc (Pool pronto)",
+      "n_linhas": 1,
+      "threads": 2,
+      "median_s": 0.11157055500007118,
+      "iqr_s": 0.0068281599997135345,
+      "min_s": 0.1099788229985279,
+      "max_s": 0.12267366199739627,
+      "repeats": 5,
+      "ms_por_linha": 111.57055500007118,
+      "shap_mode": "UsePreCalc"
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=NoPreCalc (Pool pronto)",
+      "n_linhas": 1,
+      "threads": 2,
+      "median_s": 0.00379273599901353,
+      "iqr_s": 0.00010513800225453451,
+      "min_s": 0.0036611420000554062,
+      "max_s": 0.003815046999079641,
+      "repeats": 5,
+      "ms_por_linha": 3.79273599901353,
+      "shap_mode": "NoPreCalc"
+    },
+    {
+      "etapa": "contexto: predict log-odds (Pool pronto)",
+      "n_linhas": 1,
+      "threads": 2,
+      "median_s": 6.622300134040415e-05,
+      "iqr_s": 1.1789998097810894e-05,
+      "min_s": 5.2979998145019636e-05,
+      "max_s": 6.889799988130108e-05,
+      "repeats": 5,
+      "ms_por_linha": 0.06622300134040415,
+      "shap_mode": null
+    },
+    {
+      "etapa": "preparacao: montar Pool",
+      "n_linhas": 100,
+      "threads": 2,
+      "median_s": 0.0002819500004989095,
+      "iqr_s": 1.6609992599114776e-06,
+      "min_s": 0.00027957999918726273,
+      "max_s": 0.00030538299688487314,
+      "repeats": 5,
+      "ms_por_linha": 0.002819500004989095,
+      "shap_mode": null
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=Auto (Pool pronto)",
+      "n_linhas": 100,
+      "threads": 2,
+      "median_s": 0.12330516500151134,
+      "iqr_s": 0.009779726999113336,
+      "min_s": 0.11087701799988281,
+      "max_s": 0.13409389200023725,
+      "repeats": 5,
+      "ms_por_linha": 1.2330516500151134,
+      "shap_mode": "Auto"
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=UsePreCalc (Pool pronto)",
+      "n_linhas": 100,
+      "threads": 2,
+      "median_s": 0.1443614689997048,
+      "iqr_s": 0.004679572997702053,
+      "min_s": 0.13999734000026365,
+      "max_s": 0.14617621900106315,
+      "repeats": 5,
+      "ms_por_linha": 1.4436146899970481,
+      "shap_mode": "UsePreCalc"
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=NoPreCalc (Pool pronto)",
+      "n_linhas": 100,
+      "threads": 2,
+      "median_s": 0.22141499599820236,
+      "iqr_s": 0.0037053640007798094,
+      "min_s": 0.21772436600076617,
+      "max_s": 0.22264646800249466,
+      "repeats": 5,
+      "ms_por_linha": 2.2141499599820236,
+      "shap_mode": "NoPreCalc"
+    },
+    {
+      "etapa": "contexto: predict log-odds (Pool pronto)",
+      "n_linhas": 100,
+      "threads": 2,
+      "median_s": 0.0001284810023207683,
+      "iqr_s": 3.3550004445714876e-05,
+      "min_s": 9.760399916558526e-05,
+      "max_s": 0.0001399590000801254,
+      "repeats": 5,
+      "ms_por_linha": 0.0012848100232076831,
+      "shap_mode": null
+    },
+    {
+      "etapa": "preparacao: montar Pool",
+      "n_linhas": 2700,
+      "threads": 2,
+      "median_s": 0.0015764640011184383,
+      "iqr_s": 0.00010985300104948692,
+      "min_s": 0.0014771640016988385,
+      "max_s": 0.0017656189993431326,
+      "repeats": 5,
+      "ms_por_linha": 0.000583875555969792,
+      "shap_mode": null
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=Auto (Pool pronto)",
+      "n_linhas": 2700,
+      "threads": 2,
+      "median_s": 0.21012747699933243,
+      "iqr_s": 0.005781243005912984,
+      "min_s": 0.20489374599856092,
+      "max_s": 0.21452888299972983,
+      "repeats": 5,
+      "ms_por_linha": 0.07782499148123423,
+      "shap_mode": "Auto"
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=UsePreCalc (Pool pronto)",
+      "n_linhas": 2700,
+      "threads": 2,
+      "median_s": 0.20588392399804434,
+      "iqr_s": 0.003813663002802059,
+      "min_s": 0.20185575099822017,
+      "max_s": 0.21744016099910368,
+      "repeats": 5,
+      "ms_por_linha": 0.07625330518446087,
+      "shap_mode": "UsePreCalc"
+    },
+    {
+      "etapa": "explicacao: TreeSHAP shap_mode=NoPreCalc (Pool pronto)",
+      "n_linhas": 2700,
+      "threads": 2,
+      "median_s": 5.84412880599848,
+      "iqr_s": 0.1593285439957981,
+      "min_s": 5.756464154001151,
+      "max_s": 5.9488746440001705,
+      "repeats": 5,
+      "ms_por_linha": 2.1644921503698074,
+      "shap_mode": "NoPreCalc"
+    },
+    {
+      "etapa": "contexto: predict log-odds (Pool pronto)",
+      "n_linhas": 2700,
+      "threads": 2,
+      "median_s": 0.0005962619979982264,
+      "iqr_s": 2.8731999918818474e-05,
+      "min_s": 0.0005352279986254871,
+      "max_s": 0.0006779440009268001,
+      "repeats": 5,
+      "ms_por_linha": 0.00022083777703638016,
+      "shap_mode": null
+    },
+    {
+      "etapa": "explicacao por caso: Pool + TreeSHAP, 1 linha (média de 20)",
+      "n_linhas": 1,
+      "threads": 2,
+      "median_s": 0.005573399850072746,
+      "iqr_s": 5.284260005282704e-05,
+      "min_s": 0.005513340149991564,
+      "max_s": 0.005747312950006744,
+      "repeats": 5,
+      "ms_por_linha": 5.573399850072747,
+      "shap_mode": null
+    }
+  ],
+  "intervencional": {
+    "fundo_por_tamanho": [
+      {
+        "fundo": 50,
+        "phi0": -1.4948145273723796,
+        "tempo_lote_s": 0.3899688030008595,
+        "ms_por_linha_lote": 1.299896010002865,
+        "ms_por_caso": 8.481587799906265,
+        "erro_rel_l1_mediana_vs_treino": 0.1571839698743336,
+        "jaccard_top5_vs_treino": 0.8616931216931217,
+        "erro_rel_l1_grupos_mediana_vs_treino": 0.15206476897566323,
+        "jaccard_top3_grupos_vs_treino": 0.8637777777777776,
+        "phi0_desvio_entre_sorteios": 0.04079632348955379
+      },
+      {
+        "fundo": 200,
+        "phi0": -1.3807074470116512,
+        "tempo_lote_s": 0.5479355263329732,
+        "ms_por_linha_lote": 1.8264517544432437,
+        "ms_por_caso": 16.690192066744203,
+        "erro_rel_l1_mediana_vs_treino": 0.06837419755816952,
+        "jaccard_top5_vs_treino": 0.9408465608465608,
+        "erro_rel_l1_grupos_mediana_vs_treino": 0.06919548422787508,
+        "jaccard_top3_grupos_vs_treino": 0.9493333333333333,
+        "phi0_desvio_entre_sorteios": 0.05329610927467981
+      },
+      {
+        "fundo": 1000,
+        "phi0": -1.3917296176543523,
+        "tempo_lote_s": 0.7972564356665922,
+        "ms_por_linha_lote": 2.657521452221974,
+        "ms_por_caso": 20.616460833358968,
+        "erro_rel_l1_mediana_vs_treino": 0.03865411559700837,
+        "jaccard_top5_vs_treino": 0.9678835978835978,
+        "erro_rel_l1_grupos_mediana_vs_treino": 0.03967071802628677,
+        "jaccard_top3_grupos_vs_treino": 0.9683333333333334,
+        "phi0_desvio_entre_sorteios": 0.05794671658281225
+      },
+      {
+        "fundo": 12600,
+        "phi0": -1.3628510033744452,
+        "tempo_lote_s": 4.848512176002259,
+        "ms_por_linha_lote": 16.161707253340865,
+        "ms_por_caso": null,
+        "erro_rel_l1_mediana_vs_treino": 0.0,
+        "jaccard_top5_vs_treino": 1.0,
+        "erro_rel_l1_grupos_mediana_vs_treino": 0.0,
+        "jaccard_top3_grupos_vs_treino": 1.0,
+        "phi0_desvio_entre_sorteios": null
+      }
+    ],
+    "phi0_treino_inteiro": -1.3628510033744452,
+    "concordancia_com_path": {
+      "por_feature": {
+        "spearman_mediana": 0.9596491228070174,
+        "jaccard_topk_medio": 0.8633333333333333,
+        "top1_igual_frac": 0.82
+      },
+      "por_grupo": {
+        "spearman_mediana": 0.9761904761904763,
+        "jaccard_topk_medio": 0.93,
+        "top1_igual_frac": 0.9033333333333333
+      },
+      "por_feature_treino_inteiro": {
+        "spearman_mediana": 0.9701754385964911,
+        "jaccard_topk_medio": 0.8638095238095239,
+        "top1_igual_frac": 0.8166666666666667
+      },
+      "por_grupo_treino_inteiro": {
+        "spearman_mediana": 0.9761904761904763,
+        "jaccard_topk_medio": 0.965,
+        "top1_igual_frac": 0.9566666666666667
+      }
+    },
+    "fidelidade": {
+      "path_dependent": {
+        "aopc_phi_desc": 1.1118612183740482,
+        "aopc_inversa": -0.6839516526752596,
+        "aopc_aleatoria": 0.13225288332342536,
+        "r2_mediana": 0.8204989083611807,
+        "pearson_mediana": 0.9522328641068726,
+        "r2_linha_treino": 0.5139044446769329,
+        "pearson_linha_treino": 0.7196515645232602
+      },
+      "intervencional": {
+        "aopc_phi_desc": 1.1091461776761977,
+        "aopc_inversa": -0.70201089742103,
+        "aopc_aleatoria": 0.13225288332342536,
+        "r2_mediana": 0.8138241856988582,
+        "pearson_mediana": 0.9580174128336627,
+        "r2_linha_treino": 0.5202514708779458,
+        "pearson_linha_treino": 0.7223980640354668
+      }
+    },
+    "cancelamento_grupo_valores_rs": {
+      "path_dependent": {
+        "fracao_mediana": 0.7155412562975286,
+        "frac_acima_1_3": 0.8266666666666667,
+        "massa_cancelada_mediana": 0.456563442318871,
+        "contribuicao_liquida_mediana": 0.23930599827063403,
+        "soma_abs_features_mediana": 0.6969089747890187
+      },
+      "intervencional": {
+        "fracao_mediana": 0.7593087710719543,
+        "frac_acima_1_3": 0.8833333333333333,
+        "massa_cancelada_mediana": 0.5958131629550815,
+        "contribuicao_liquida_mediana": 0.24249658797191498,
+        "soma_abs_features_mediana": 0.836581804489041
+      }
+    }
+  },
+  "grupos": {
+    "definicao": {
+      "valores_rs": [
+        "receita_mensal",
+        "saldo_medio",
+        "despesas_fixas_mensais",
+        "divida_atual",
+        "valor_solicitado"
+      ],
+      "comprometimento": [
+        "comprometimento_receita"
+      ],
+      "historico_credito": [
+        "atrasos_12m",
+        "consultas_credito_6m"
+      ],
+      "tendencia_receita": [
+        "variacao_receita_3m",
+        "volatilidade_receita_6m"
+      ],
+      "margem": [
+        "margem_liquida"
+      ],
+      "perfil_vendas": [
+        "percentual_vendas_cartao",
+        "taxa_chargeback_90d",
+        "ticket_medio"
+      ],
+      "maturidade": [
+        "tempo_atividade_meses",
+        "relacionamento_meses"
+      ],
+      "contrato_origem": [
+        "prazo_meses",
+        "setor",
+        "canal_origem"
+      ]
+    },
+    "shapley_grupo_vs_soma_path": {
+      "spearman_mediana": 0.9761904761904763,
+      "jaccard_topk_medio": 0.93,
+      "top1_igual_frac": 0.9166666666666666,
+      "dif_abs_max_mediana": 0.0442894111168268,
+      "ms_por_caso": 35.3091829075902,
+      "coalizoes": 256,
+      "fundo": 200
+    },
+    "phi0_intervencional_fundo_principal": -1.3239567012743634
+  },
+  "ambiente": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "load_avg_1_5_15m": [
+      1.98779296875,
+      1.625,
+      1.1611328125
+    ],
+    "platform": "Linux-7.0.0-44-generic-x86_64-desconhecido-with-glibc2.43",
+    "processor": "desconhecido",
+    "cpu_count": 8,
+    "omp_num_threads": null,
+    "packages": {
+      "catboost": "1.2.8",
+      "shap": null,
+      "lime": null,
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+# Todos os parâmetros do experimento. Escolhas ajustáveis são feitas na VALIDAÇÃO
+# e congeladas aqui antes da análise final no TESTE (exigência do enunciado).
+seed: 20261117
+
+paths:
+  model: data/raw/modelo/catboost.cbm
+  manifest: data/raw/dados/features.json
+  train: data/raw/dados/treino.csv        # referência / domínios
+  valid: data/raw/dados/validacao.csv     # escolhas do método
+  test: data/raw/dados/teste.csv          # 3 casos + avaliação final
+  outputs: outputs
+
+expected_sha256:                          # de modelo/metricas.json
+  model: a35fb3a3764a84fd7c673f932483337a12b17ee7314a85737573e0202313c65b
+  train: 95df2da90013f6411593cbd476cf2dce7e1b3f19f8912f4c4f953d7eccd72efd
+  valid: aea56dae6fc2bbeeaaf6b2d34a9352ff0afa5d9521566e7441ece9b75827e40f
+  test: dfa6ae26aef7edd757b06ed856ab0cd98c267a150f25c9fe1762850cdc1765b2
+
+model:
+  thread_count: 2                         # igual ao predizer.py oficial
+
+cases:
+  strategy: quantile                      # instância do teste mais próxima de cada quantil
+  quantiles: [0.05, 0.50, 0.95]
+
+explainers:
+  main: treeshap                          # CatBoost ShapValues path-dependent: exato, determinístico, log-odds
+  compare: [treeshap_interventional]      # Etapas 7 e 8 ([] desliga). Implementado: treeshap_interventional
+  # Intervencional: fundo = linhas sorteadas do TREINO. Valores fixados a priori, sem ajuste:
+  # nenhuma escolha do teste depende deles.
+  background_sizes: [50, 200, 1000]       # mais o treino inteiro (12.600), sempre incluído como referência
+  background_draws: 3                     # sorteios independentes por tamanho (variabilidade do fundo)
+  background_main: 200                    # fundo da comparação de fidelidade e do SHAP por grupos
+
+fidelity:
+  k_max: 10
+  replacement: median                     # mediana/moda do TREINO
+  n_random_orders: 50
+  n_instances: 300                        # amostra aleatória do teste
+  infidelity_subsets: 100
+  infidelity_background: true             # também com linhas sorteadas do treino como referência
+
+stability:
+  repeats: 3                              # repetições do TreeSHAP (determinismo)
+  # Seleção feita SOMENTE na validação e congelada aqui antes do teste.
+  # Regra declarada: maior ruído da grade cuja mediana de |Δf| na validação
+  # fique <= max_median_delta_f (perturbação "pequena" também para o modelo).
+  noise_grid: [0.01, 0.02, 0.05]
+  max_median_delta_f: 0.10                # log-odds
+  noise_frac: 0.05                        # valor congelado (conferido contra a validação em cada execução)
+  n_neighbors: 30
+  top_k: 5
+  n_instances: 150                        # validação: 150 sorteadas; teste: 150 sorteadas + os 3 casos
+  jaccard_change_thr: 0.6                 # abaixo disso o top-k "mudou"
+  delta_f_change_thr: 0.10                # acima disso a previsão "mudou" (mudança esperada)
+
+timing:
+  warmup: 1
+  repeats: 5
+  batch_sizes: [1, 100, -1]               # -1 = todo o teste
+  threads: 2
+
+quick:
+  paths: {outputs: outputs/quick}
+  fidelity: {n_instances: 30, n_random_orders: 5, infidelity_subsets: 20}
+  stability: {n_neighbors: 5, n_instances: 10}
+  timing: {repeats: 3}
+  explainers: {background_sizes: [50, 200], background_draws: 2}

@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+pacote_original/
+outputs/quick/
+outputs/intervencional/
+# material pessoal de preparação, fora da entrega
+docs/01-desafio-explicabilidade.*

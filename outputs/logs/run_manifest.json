@@ -1,0 +1,121 @@
+{
+  "config": {
+    "seed": 20261117,
+    "paths": {
+      "model": "data/raw/modelo/catboost.cbm",
+      "manifest": "data/raw/dados/features.json",
+      "train": "data/raw/dados/treino.csv",
+      "valid": "data/raw/dados/validacao.csv",
+      "test": "data/raw/dados/teste.csv",
+      "outputs": "outputs"
+    },
+    "expected_sha256": {
+      "model": "a35fb3a3764a84fd7c673f932483337a12b17ee7314a85737573e0202313c65b",
+      "train": "95df2da90013f6411593cbd476cf2dce7e1b3f19f8912f4c4f953d7eccd72efd",
+      "valid": "aea56dae6fc2bbeeaaf6b2d34a9352ff0afa5d9521566e7441ece9b75827e40f",
+      "test": "dfa6ae26aef7edd757b06ed856ab0cd98c267a150f25c9fe1762850cdc1765b2"
+    },
+    "model": {
+      "thread_count": 2
+    },
+    "cases": {
+      "strategy": "quantile",
+      "quantiles": [
+        0.05,
+        0.5,
+        0.95
+      ]
+    },
+    "explainers": {
+      "main": "treeshap",
+      "compare": [
+        "treeshap_interventional"
+      ],
+      "background_sizes": [
+        50,
+        200,
+        1000
+      ],
+      "background_draws": 3,
+      "background_main": 200
+    },
+    "fidelity": {
+      "k_max": 10,
+      "replacement": "median",
+      "n_random_orders": 50,
+      "n_instances": 300,
+      "infidelity_subsets": 100,
+      "infidelity_background": true
+    },
+    "stability": {
+      "repeats": 3,
+      "noise_grid": [
+        0.01,
+        0.02,
+        0.05
+      ],
+      "max_median_delta_f": 0.1,
+      "noise_frac": 0.05,
+      "n_neighbors": 30,
+      "top_k": 5,
+      "n_instances": 150,
+      "jaccard_change_thr": 0.6,
+      "delta_f_change_thr": 0.1
+    },
+    "timing": {
+      "warmup": 1,
+      "repeats": 5,
+      "batch_sizes": [
+        1,
+        100,
+        -1
+      ],
+      "threads": 2
+    },
+    "quick": {
+      "paths": {
+        "outputs": "outputs/quick"
+      },
+      "fidelity": {
+        "n_instances": 30,
+        "n_random_orders": 5,
+        "infidelity_subsets": 20
+      },
+      "stability": {
+        "n_neighbors": 5,
+        "n_instances": 10
+      },
+      "timing": {
+        "repeats": 3
+      },
+      "explainers": {
+        "background_sizes": [
+          50,
+          200
+        ],
+        "background_draws": 2
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "load_avg_1_5_15m": [
+      1.65087890625,
+      1.49072265625,
+      1.072265625
+    ],
+    "platform": "Linux-7.0.0-44-generic-x86_64-desconhecido-with-glibc2.43",
+    "processor": "desconhecido",
+    "cpu_count": 8,
+    "omp_num_threads": null,
+    "packages": {
+      "catboost": "1.2.8",
+      "shap": null,
+      "lime": null,
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1"
+    }
+  }
+}

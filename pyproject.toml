@@ -1,0 +1,33 @@
+[project]
+name = "xai-credit-risk"
+version = "0.1.0"
+description = "Explicabilidade de um classificador CatBoost de risco de crédito (CloudWalk x IMPA Tech, Desafio 1)"
+requires-python = ">=3.12,<3.13"
+# Mesmas versões fixadas no pacote oficial + pyyaml para a configuração.
+# O SHAP vem do próprio CatBoost (get_feature_importance type="ShapValues"),
+# então não é preciso instalar a biblioteca shap.
+dependencies = [
+    "catboost==1.2.8",
+    "matplotlib==3.10.3",
+    "numpy==2.2.6",
+    "pandas==2.2.3",
+    "psutil==7.0.0",
+    "scikit-learn==1.6.1",
+    "scipy==1.15.3",
+    "pyyaml==6.0.2",
+]
+
+[dependency-groups]
+dev = ["pytest==8.3.5"]
+# Opcional e NÃO usado pelo pipeline (o intervencional vem do próprio CatBoost):
+extras = ["shap==0.47.2", "lime==0.2.0.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/xai"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

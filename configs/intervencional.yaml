@@ -1,0 +1,11 @@
+# Mesmo experimento com o TreeSHAP intervencional como método principal.
+# Herda tudo de default.yaml e muda só o explicador e a pasta de saída.
+#   uv run python -m xai.run_all --config configs/intervencional.yaml [--quick]
+#   uv run python -m xai.explicar --id S0006518 --config configs/intervencional.yaml
+extends: default.yaml
+explainers:
+  main: treeshap_interventional           # fundo = background_main (200) linhas do treino
+  compare: []                             # as comparações da Etapa 7 pressupõem o path-dependent
+paths: {outputs: outputs/intervencional}
+quick:
+  paths: {outputs: outputs/intervencional/quick}
