@@ -73,21 +73,48 @@ Os empurrões estão em **log-odds**, a escala interna do modelo, e não em pont
 - Mudanças discretas (um atraso a mais, outro setor) não entraram no teste de estabilidade.
 
 ## Como rodar
-Pré-requisito: [uv](https://docs.astral.sh/uv/). Ele instala o Python 3.12 e as versões fixadas em `uv.lock`, iguais
-às do pacote oficial. Modelo e dados já estão em `data/raw/`.
+Pré-requisito: [uv](https://docs.astral.sh/uv/). Modelo e dados já estão em `data/raw/`. Todos os comandos são
+executados na raiz do projeto.
 
+### Passo 1 · Instalar
 ```bash
-uv sync        # instala o ambiente (ou: make setup)
-make all       # pipeline completo -> outputs/   (~1,5 min em 8 núcleos)
-make test      # 15 testes
+uv sync        # ou: make setup
 ```
+**O que faz:** cria o ambiente `.venv` com Python 3.12 e as versões travadas em `uv.lock`.
+**Por quê:** são as versões do pacote oficial; com outras, o modelo ou os números poderiam mudar.
 
-| Comando | O que faz |
-|---|---|
-| `make quick` | versão reduzida para demonstração (~40 s) -> `outputs/quick/` |
-| `make explain ID=S0006518` | explica um cliente (procura em treino, validação e teste) |
-| `make docs` | recompila os dois PDFs a partir de `outputs/` (requer [Typst](https://typst.app); os PDFs já vêm prontos) |
-| `make clean` | apaga figuras, tabelas e logs de `outputs/` |
+### Passo 2 · Testar
+```bash
+make test
+```
+**O que faz:** roda 15 testes, em poucos segundos.
+**Por quê:** confirma, antes de gerar resultados, que a base está certa (a soma φ₀ + Σφ bate com o modelo, os dados
+perturbados respeitam o dicionário, os grupos cobrem as features). **Esperado:** `15 passed`.
+
+### Passo 3 · Rodar o pipeline
+```bash
+make all       # ~1,5 min em 8 núcleos
+```
+**O que faz:** executa as 9 etapas abaixo e grava tudo em `outputs/`. O terminal mostra um cabeçalho por etapa.
+**Por quê:** gera todos os números e gráficos do relatório com um só comando. (`make quick` faz uma versão reduzida
+em ~40 s, boa para demonstração, mas os números não são os do relatório.)
+
+### Passo 4 · Explicar um cliente
+```bash
+make explain ID=S0006518
+```
+**O que faz:** mostra o risco previsto, o que pesou para cima e para baixo e um texto sem jargão.
+**Por quê:** é o uso real da explicação, um cliente de cada vez.
+
+### Passo 5 · Conferir os resultados
+Abra `outputs/tables/resumo.json` (os números), `outputs/figures/` (os gráficos) e `outputs/logs/` (o que rodou, com
+que configuração e em que máquina). Compare com o [`REPORT.md`](REPORT.md).
+
+### Passo 6 · Recompilar os PDFs (opcional)
+```bash
+make docs      # requer Typst
+```
+**Por quê:** os PDFs já vêm prontos; só é preciso se os resultados ou o texto mudarem.
 
 Vários clientes de uma vez, com gráficos:
 ```bash
@@ -102,18 +129,18 @@ uv run python -m xai.explicar --id S0006518 --config configs/intervencional.yaml
 ```
 Um explicador novo precisa de `fit(X_fundo)`, `explain(X) -> (phi, phi0)` em log-odds e uma linha em `build_explainer`.
 
-## O que o pipeline faz
-| Etapa | O que acontece |
-|---|---|
-| 0 | confere o SHA-256 do modelo e dos CSVs e carrega os dados |
-| 1 | checa a plausibilidade dos dados e as correlações |
-| 2 | explica as 2.700 linhas do teste e verifica a aditividade |
-| 3 | escolhe 3 casos (quantis 5%, 50% e 95% do risco) e gera gráficos e textos |
-| 4 | fidelidade: deleção e infidelidade |
-| 5 | estabilidade (o nível de ruído é escolhido na validação, não no teste) |
-| 6 | tempo |
-| 7 | comparação com o TreeSHAP intervencional |
-| 8 | SHAP por grupos |
+## O que o pipeline faz, e por quê
+| Etapa | O que roda | Por quê |
+|---|---|---|
+| 0 · integridade | confere o SHA-256 do modelo e dos CSVs | garantir que se explica exatamente o modelo e os dados entregues |
+| 1 · exploração | plausibilidade dos dados e correlações | features correlacionadas afetam como o SHAP divide o crédito |
+| 2 · explicação | SHAP das 2.700 linhas do teste e aditividade | detectar erro de implementação antes de interpretar qualquer valor |
+| 3 · três casos | risco baixo, médio e alto (quantis 5%, 50% e 95%), gráficos e textos | critério fixo evita escolher a dedo os exemplos mais bonitos |
+| 4 · fidelidade | deleção e infidelidade | a soma fechar não prova que a divisão entre as features é boa |
+| 5 · estabilidade | pequenas mudanças plausíveis em cada cliente | clientes quase iguais devem ter explicações parecidas; o ruído é escolhido na validação, para não ajustar no teste |
+| 6 · tempo | preparação e explicação, para 1, 100 e 2.700 linhas | saber se dá para usar na prática |
+| 7 · intervencional | o mesmo estudo com outra definição de "não revelado" | ver o quanto a conclusão depende do método |
+| 8 · grupos | soma por grupo e Shapley com o grupo como jogador | corrigir a leitura enganosa das features em reais |
 
 ## Saídas
 | Pasta | Conteúdo |
